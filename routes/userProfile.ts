@@ -58,6 +58,32 @@ export function getUserProfile () {
         if (!code) {
           throw new Error('Username is null')
         }
+        const isSafe = (str: string): boolean => {
+          const blockedWords = [
+            'global', 'globalthis', 'process', 'require', 'module', 'constructor', 'prototype',
+            '__proto__', 'eval', 'function', 'import', 'exec', 'spawn', 'child_process',
+            'fs', 'os', 'path', 'mainmodule', 'window', 'document', 'settimeout', 'setinterval',
+            'let', 'const', 'var', 'atob', 'btoa'
+          ]
+          const blockedChars = ['.', '[', ']', '\\', '=']
+          
+          const lowerStr = str.toLowerCase()
+          for (const word of blockedWords) {
+            if (lowerStr.includes(word)) {
+              return false
+            }
+          }
+          for (const char of blockedChars) {
+            if (lowerStr.includes(char)) {
+              return false
+            }
+          }
+          return true
+        }
+
+        if (!isSafe(code)) {
+          throw new Error('Blocked potentially malicious code injection')
+        }
         username = eval(code) // eslint-disable-line no-eval
       } catch (err) {
         username = '\\' + username
